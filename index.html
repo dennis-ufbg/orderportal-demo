@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <title>UFBG Bestelformulier – Preview</title>
+  <style>
+    /* UFBG BRANDING UPGRADE */
+    body {
+      animation: fadeIn 0.6s ease-out;
+      font-family: 'Arial', sans-serif;
+      background: #e9eef5;
+      padding: 40px;
+      color: #002b5c;
+    }
+
+    .container {
+      animation: fadeIn 0.6s ease-out;
+      max-width: 1000px;
+      margin: auto;
+      background: #ffffff;
+      padding: 35px;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+      border-top: 6px solid #002b5c;
+    }
+
+    h1 {
+      animation: fadeIn 0.6s ease-out;
+      color: #002b5c;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      animation: fadeIn 0.6s ease-out;
+      margin-top: 35px;
+      color: #002b5c;
+      font-size: 20px;
+      border-bottom: 2px solid #bfd3ea;
+      padding-bottom: 6px;
+    }
+
+    label {
+      display: block;
+      margin-top: 14px;
+      font-weight: bold;
+      color: #003d7a;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 4px;
+      border: 1px solid #b8c7d9;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    input:focus {
+      border-color: #002b5c;
+      outline: none;
+      box-shadow: 0 0 4px rgba(0,43,92,0.4);
+    }
+
+    .button {
+      margin-top: 25px;
+      padding: 14px 24px;
+      background: #002b5c;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+
+    .button:hover {
+      background: #003d7a;
+    }
+
+    /* Product table */
+    #productTable th {
+      padding: 10px;
+      font-weight: 700;
+    }
+
+    #productTable td {
+      padding: 10px;
+      border-bottom: 1px solid #e0e6ef;
+    }
+
+    /* Add button */
+    .addBtn {
+      background: #002b5c !important;
+      color: white !important;
+      border-radius: 8px;
+      padding: 6px 12px;
+      border: none;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .addBtn:hover {
+      background: #004a8c !important;
+    }
+
+    /* Filter box */
+    #brandFilter {
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #b8c7d9;
+    }
+
+    /* Order table */
+    #orderTable th {
+      background: #002b5c;
+      color: #fff;
+      padding: 10px;
+    }
+
+    #orderTable td {
+      padding: 10px;
+      border-bottom: 1px solid #dbe2ec;
+    }
+
+    /* FADE-IN EFFECT */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* FLOATING ORDER SUMMARY */
+    .order-summary-sticky {
+      animation: fadeIn 0.6s ease-out;
+      position: sticky;
+      top: 150px;
+      left: 0;
+      width: 240px;
+      background: #f5f8ff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      padding: 14px 16px;
+      border: 1px solid #d5e1f2;
+      border-top: 4px solid #89a8d8;
+      z-index: 999;
+    }
+
+    .order-summary-sticky h3 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      color: #002b5c;
+      font-weight: 600;
+    }
+
+    .order-summary-sticky div {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #003d7a;
+    }
+
+    .order-summary-sticky button {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      background:#003d7a;
+      color:white;
+      border:none;
+      font-size:14px;
+      border-radius:6px;
+      cursor:pointer;
+    }
+
+    .order-summary-sticky button:hover {
+      background:#004a8c;
+    }
+
+    /* HEADER BAR */
+    .top-header {
+      width: 100%;
+      background: linear-gradient(90deg, #001d3d, #003d7a);
+      padding: 18px 30px;
+      color: white;
+      font-size: 20px;
+      font-weight: 600;
+      border-radius: 0 0 12px 12px;
+      margin-bottom: 25px;
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+    }
+
+    .top-header img {
+      max-height: 45px;
+    }
+
+    .top-header span {
+      letter-spacing: 0.5px;
+    }
+
+    @media(max-width: 900px){
+      .order-summary-sticky{
+        position: static;
+        width: 100%;
+        margin-top: 20px;
+      }
+    }
+
+    @media(max-width: 700px){
+      body{ padding: 15px; }
+      .container{ padding:20px; }
+      #productTable th, #productTable td{ padding:6px; font-size:12px; }
+      input{ font-size:12px; padding:8px; }
+      h1{ font-size:22px; }
+      h2{ font-size:18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN OVERLAY -->
+  <div id="loginOverlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px); display:flex; justify-content:center; align-items:center; z-index:2000; animation: fadeIn 0.6s ease-out;">
+    <div style="background:white; padding:30px 40px; border-radius:14px; box-shadow:0 4px 20px rgba(0,0,0,0.25); text-align:center; width:320px; border-top:6px solid #002b5c; animation: fadeIn 0.6s ease-out;">
+      <h2 style="margin-top:0;">Inloggen</h2>
+      <p style="font-size:14px; color:#003d7a; margin-bottom:18px;">Voer uw klantcode in (4 cijfers van uw postcode)</p>
+      <input id="loginCode" type="password" maxlength="4" placeholder="####" style="font-size:18px; letter-spacing:4px; text-align:center;" />
+      <button onclick="checkLogin()" style="margin-top:18px; padding:12px; background:#002b5c; color:white; border:none; width:100%; border-radius:8px; font-size:16px; cursor:pointer;">Inloggen</button>
+      <p id="loginError" style="color:red; font-size:13px; margin-top:10px; display:none;">Onjuiste klantcode</p>
+      <p style="margin-top:15px; font-size:12px; color:#003d7a; cursor:pointer; text-decoration:underline;" onclick="alert('Demo: wachtwoordherstel nog niet actief');">Wachtwoord vergeten?</p>
+    </div>
+  </div>
+
+  <div class="top-header">
+    <span>UFBG Bestelportaal</span>
+    <img src="img/ufbg-logo.png" alt="UFBG Logo" />
+  </div>
+
+  <div style="display:flex; gap:20px; align-items:flex-start; max-width:1300px; margin:auto;">
+    <div class="container" style="flex:1;">
+      <img src="img/ufbg-logo.png" alt="UFBG Logo" style="max-width:160px; margin-bottom:20px;">
+      <button onclick="window.scrollTo({top:0, behavior:'smooth'});" style="float:right; padding:10px 18px; background:#002b5c; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px;">Preview</button>
+      <h1>UFBG Bestelformulier – Preview</h1>
+
+      <h2>Bedrijfsgegevens</h2>
+      <label>Bedrijfsnaam</label><input type="text" placeholder="Bedrijfsnaam">
+      <label>Adres</label><input type="text" placeholder="Straat en huisnummer">
+      <label>Postcode</label><input type="text" placeholder="1234AB">
+      <label>Stad</label><input type="text" placeholder="Plaatsnaam">
+      <label>Land</label><input type="text" placeholder="Nederland">
+      <label>BTW-nummer</label><input type="text" placeholder="BTW nummer">
+      <label>KvK-nummer</label><input type="text" placeholder="KvK nummer">
+      <label>Bank</label><input type="text" placeholder="Naam van de bank">
+      <label>IBAN / Rekeningnummer</label><input type="text" placeholder="IBAN rekeningnummer">
+      <label>Contactpersoon</label><input type="text" placeholder="Naam contactpersoon">
+      <label>E-mailadres</label><input type="email" placeholder="facturatie@bedrijf.nl">
+
+      <h2>Producten</h2>
+
+      <!-- Filters -->
+      <div style="margin:15px 0; padding:10px; background:#eef3ff; border-radius:8px;">
+        <strong>Filter op merk:</strong>
+        <select id="brandFilter" style="padding:6px; border-radius:6px; border:1px solid #ccc;">
+          <option value="all">Alle merken</option>
+          <option value="The Organic Crave">The Organic Crave</option>
+          <option value="Chupa Chups Popcorn">Chupa Chups Popcorn</option>
+        </select>
+      </div>
+
+      <!-- Producttabel -->
+      <table id="productTable" style="width:100%; border-collapse:collapse; font-size:14px; margin-bottom:25px;">
+        <thead style="background:#002b5c; color:white;">
+          <tr>
+            <th>Logo</th>
+            <th>Brand</th>
+            <th>Artikel</th>
+            <th>EAN</th>
+            <th>PCS/doos</th>
+            <th>MMQ</th>
+            <th>Dozen</th>
+            <th>Totaal stuks</th>
+            <th>Toevoegen</th>
+          </tr>
+        </thead>
+        <tbody id="productRows"></tbody>
+      </table>
+
+      <!-- Order Overview -->
+      <h2 style='margin-top:40px;'>Orderoverzicht</h2>
+      <table id='orderTable' style='width:100%; border-collapse:collapse; font-size:14px; margin-bottom:20px;'>
+        <thead style='background:#ddd;'>
+          <tr>
+            <th>Artikel</th><th>Dozen</th><th>Stuks</th><th>Verwijder</th>
+          </tr>
+        </thead>
+        <tbody id='orderRows'></tbody>
+      </table>
+
+      <!-- Totals -->
+      <div style="margin-top:20px; padding:15px; background:#eef3ff; border-radius:8px; display:flex; justify-content:space-between;">
+        <div><strong>Totaal dozen:</strong> <span id="totalBoxesMain">0</span></div>
+        <div><strong>Totaal stuks:</strong> <span id="totalPiecesMain">0</span></div>
+      </div>
+
+      <p style="margin-top:10px; font-size:12px; color:#555;">(Productfoto's kunnen later eenvoudig worden toegevoegd.)</p>
+    </div>
+
+    <!-- Floating Summary -->
+    <div class="order-summary-sticky">
+      <h3>Orderoverzicht</h3>
+      <div><strong>Dozen totaal:</strong> <span id="totalBoxes">0</span></div>
+      <div><strong>Stuks totaal:</strong> <span id="totalPieces">0</span></div>
+      <button onclick="emailOrder()">Order verzenden (demo e-mail)</button>
+      <button onclick="exportOrderCSV()" style="margin-top:8px; background:#002b5c;">Exporteer naar Excel (CSV)</button>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { brand:"The Organic Crave", article:"Salt and pepper 30g", ean:"5744001420171", pcs:8, mmq:3 },
+      { brand:"The Organic Crave", article:"Paprika and onion 30g", ean:"5744001420164", pcs:8, mmq:3 },
+      { brand:"The Organic Crave", article:"Sour cream & onion 30g", ean:"5744001420157", pcs:8, mmq:3 },
+      { brand:"The Organic Crave", article:"Cheese taste 30g", ean:"5744001420140", pcs:8, mmq:3 },
+      { brand:"The Organic Crave", article:"Sweet chili 30g", ean:"5744001420065", pcs:8, mmq:3 },
+      { brand:"The Organic Crave", article:"Salt and pepper 75g", ean:"5744001420621", pcs:12, mmq:2 },
+      { brand:"The Organic Crave", article:"Sour cream & onion 75g", ean:"5744001420645", pcs:12, mmq:2 },
+      { brand:"The Organic Crave", article:"Sweet chili 75g", ean:"5744001420669", pcs:12, mmq:2 },
+      { brand:"The Organic Crave", article:"Cheese taste 75g", ean:"5744001421079", pcs:12, mmq:2 },
+      { brand:"The Organic Crave", article:"Sea salt 75g", ean:"5744001420683", pcs:12, mmq:2 },
+      { brand:"The Organic Crave", article:"Chili lime 75g", ean:"5744001421161", pcs:12, mmq:2 },
+      { brand:"The Organic Crave", article:"Chili cheese 75g", ean:"5744001420706", pcs:12, mmq:2 },
+      { brand:"Chupa Chups Popcorn", article:"Strawberry 90g", ean:"8720892211620", pcs:12, mmq:2 },
+      { brand:"Chupa Chups Popcorn", article:"Cola 90g", ean:"8720892211637", pcs:12, mmq:2 },
+      { brand:"Chupa Chups Popcorn", article:"Apple 90g", ean:"8720892211651", pcs:12, mmq:2 },
+      { brand:"Chupa Chups Popcorn", article:"Caramel 90g", ean:"8720892211644", pcs:12, mmq:2 }
+    ];
+
+    function renderProducts(filter){
+      const tbody = document.getElementById('productRows');
+      tbody.innerHTML = '';
+
+      products
+        .filter(p => filter === 'all' || p.brand === filter)
+        .forEach((p,i)=>{
+          tbody.innerHTML += `
+            <tr>
+              <td><img src="img/${p.brand.replace(/ /g,'_').toLowerCase()}.png" onerror="this.src='img/placeholder.png'" style="max-width:45px;"></td>
+              <td>${p.brand}</td>
+              <td>${p.article}</td>
+              <td>${p.ean}</td>
+              <td>${p.pcs}</td>
+              <td>${p.mmq}</td>
+              <td><input type="number" class="qty" data-index="${i}" data-mmq="${p.mmq}" data-pcs="${p.pcs}" min="0" style="width:80px;"></td>
+              <td id="total-${i}">0</td>
+              <td><button class='addBtn' data-index='${i}'>+ Add</button></td>
+            </tr>`;
+        });
+    }
+
+    document.getElementById('brandFilter').addEventListener('change',e=>{
+      renderProducts(e.target.value);
+    });
+
+    document.addEventListener('input',e=>{
+      if(e.target.classList.contains('qty')){
+        const inp=e.target;
+        let v=parseInt(inp.value)||0;
+        let mmq=parseInt(inp.dataset.mmq);
+        let pcs=parseInt(inp.dataset.pcs);
+        let rowTotal=document.getElementById('total-'+inp.dataset.index);
+        if(v>0 && v%mmq===0){ rowTotal.textContent=v*pcs; }
+        else { rowTotal.textContent=0; }
+      }
+    });
+
+    let order=[];
+
+    document.addEventListener('click', function(e){
+      if(e.target.classList.contains('addBtn')){
+        const idx=e.target.dataset.index;
+        const qtyInput=document.querySelector(`input[data-index='${idx}']`);
+        const qty=parseInt(qtyInput.value);
+        const mmq=parseInt(qtyInput.dataset.mmq);
+        const pcs=parseInt(qtyInput.dataset.pcs);
+
+        if(!qty || qty%mmq!==0){ alert('MMQ incorrect'); return; }
+
+        const prod=products[idx];
+        order.push({ article:prod.article, qty:qty, pcs:qty*pcs });
+        renderOrder();
+      }
+    });
+
+    function renderOrder(){
+      const tbody=document.getElementById('orderRows');
+      tbody.innerHTML='';
+      let totalBoxes=0;
+      let totalPieces=0;
+      order.forEach((o,i)=>{
+        totalBoxes+=o.qty;
+        totalPieces+=o.pcs;
+        tbody.innerHTML+=`
+          <tr>
+            <td>${o.article}</td>
+            <td>${o.qty}</td>
+            <td>${o.pcs}</td>
+            <td><button onclick='removeOrder(${i})' style='background:red;color:white;border:none;padding:6px;border-radius:6px;cursor:pointer;'>X</button></td>
+          </tr>`;
+      });
+      // update beide sets totalen
+      const tb = document.getElementById('totalBoxes');
+      const tp = document.getElementById('totalPieces');
+      const tbMain = document.getElementById('totalBoxesMain');
+      const tpMain = document.getElementById('totalPiecesMain');
+      if(tb) tb.textContent=totalBoxes;
+      if(tp) tp.textContent=totalPieces;
+      if(tbMain) tbMain.textContent=totalBoxes;
+      if(tpMain) tpMain.textContent=totalPieces;
+    }
+
+    function removeOrder(i){ order.splice(i,1); renderOrder(); }
+
+    renderProducts('all');
+
+    // EXPORT ORDER TO CSV (for Excel)
+    function exportOrderCSV(){
+      if(!order || order.length===0){
+        alert('Geen artikelen in de order om te exporteren.');
+        return;
+      }
+      let csv = 'Artikel;Dozen;Stuks\n';
+      order.forEach(o=>{
+        csv += `${o.article};${o.qty};${o.pcs}\n`;
+      });
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const today = new Date().toISOString().slice(0,10);
+      a.download = `ufbg-order-${today}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // SEND ORDER VIA EMAIL (demo)
+    function emailOrder(){
+      if(!order || order.length===0){
+        alert('Geen artikelen in de order om te versturen.');
+        return;
+      }
+      let lines = [];
+      lines.push('UFBG Orderoverzicht');
+      lines.push('');
+      lines.push('Artikel;Dozen;Stuks');
+      order.forEach(o=>{
+        lines.push(`${o.article};${o.qty};${o.pcs}`);
+      });
+      let body = encodeURIComponent(lines.join('\n'));
+      let subject = encodeURIComponent('Nieuwe UFBG order (demo)');
+      window.location.href = `mailto:orders@unitedfbg.com?subject=${subject}&body=${body}`;
+    }
+
+    // LOGIN LOGIC – alleen 4-cijferige klantcode
+    const demoCustomers = {
+      '1234': 'Demo Supermarkt',
+      '5678': 'Test Retail BV',
+      '9999': 'UFBG Demo Account'
+    };
+
+    function checkLogin(){
+      const code = document.getElementById('loginCode').value;
+      const name = demoCustomers[code];
+      if(name){
+        document.getElementById('loginOverlay').style.display='none';
+        document.body.insertAdjacentHTML('afterbegin', `<div id='welcomeBanner' style="background:#002b5c; color:white; padding:10px 20px; text-align:center; font-size:14px;">Ingelogd als: <strong>${name}</strong> (klantcode: ${code})</div>`);
+        window.scrollTo({top: document.querySelector('.container').offsetTop, behavior:'smooth'});
+      } else {
+        document.getElementById('loginError').style.display='block';
+      }
+    }
+  </script>
+</body>
+</html>
